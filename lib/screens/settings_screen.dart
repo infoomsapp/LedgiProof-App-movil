@@ -41,108 +41,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final email = Supabase.instance.client.auth.currentUser?.email ?? '—';
 
     return Scaffold(
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: const Text('Settings',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(vertical: 20),
         children: [
           Center(child: LpLogo(height: 84)),
-          const SizedBox(height: 24),
-          _SectionLabel('Appearance'),
-          _Card(
-            child: Column(
-              children: [
-                _ThemeOption(
-                  icon: Icons.brightness_auto_outlined,
-                  label: 'Match my phone',
-                  mode: LpThemeMode.system,
-                  onPick: _pick,
-                ),
-                _Divider(),
-                _ThemeOption(
-                  icon: Icons.light_mode_outlined,
-                  label: 'Light',
-                  mode: LpThemeMode.light,
-                  onPick: _pick,
-                ),
-                _Divider(),
-                _ThemeOption(
-                  icon: Icons.dark_mode_outlined,
-                  label: 'Dark',
-                  mode: LpThemeMode.dark,
-                  onPick: _pick,
-                ),
-              ],
-            ),
+          const SizedBox(height: 20),
+          const _GroupTitle('Appearance'),
+          _ThemeOption(
+            icon: Icons.brightness_auto_outlined,
+            label: 'Match my phone',
+            mode: LpThemeMode.system,
+            onPick: _pick,
           ),
-          const SizedBox(height: 24),
-          _SectionLabel('Account'),
-          _Card(
-            child: Column(
-              children: [
-                _InfoRow(icon: Icons.mail_outline, label: 'Signed in as', value: email),
-                _Divider(),
-                if (_userId != null) ...[
-                  _InfoRow(icon: Icons.fingerprint, label: 'User ID', value: _userId!),
-                  _Divider(),
-                ],
-                _InfoRow(
-                    icon: Icons.apartment_outlined,
-                    label: 'Workspace',
-                    value: widget.workspace.orgName),
-                _Divider(),
-                _InfoRow(
-                    icon: Icons.badge_outlined,
-                    label: 'Your role',
-                    value: widget.workspace.role),
-              ],
-            ),
+          _ThemeOption(
+            icon: Icons.light_mode_outlined,
+            label: 'Light',
+            mode: LpThemeMode.light,
+            onPick: _pick,
           ),
-          const SizedBox(height: 24),
-          _Card(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => Supabase.instance.client.auth.signOut(),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                child: Row(
-                  children: [
-                    Icon(Icons.logout, size: 18, color: AppColors.red),
-                    const SizedBox(width: 12),
-                    Text('Sign out',
-                        style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.red)),
-                  ],
-                ),
-              ),
-            ),
+          _ThemeOption(
+            icon: Icons.dark_mode_outlined,
+            label: 'Dark',
+            mode: LpThemeMode.dark,
+            onPick: _pick,
           ),
-          const SizedBox(height: 12),
-          _Card(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => openDeleteAccount(context),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                child: Row(
-                  children: [
-                    Icon(Icons.delete_outline, size: 18, color: AppColors.red),
-                    const SizedBox(width: 12),
-                    Text('Delete account',
-                        style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.red)),
-                    const Spacer(),
-                    Icon(Icons.open_in_new, size: 16, color: AppColors.inkMuted),
-                  ],
-                ),
-              ),
-            ),
+          const _GroupRule(),
+          const _GroupTitle('Account'),
+          _InfoRow(icon: Icons.mail_outline, label: 'Signed in as', value: email),
+          if (_userId != null)
+            _InfoRow(icon: Icons.fingerprint, label: 'User ID', value: _userId!),
+          _InfoRow(
+              icon: Icons.apartment_outlined,
+              label: 'Workspace',
+              value: widget.workspace.orgName),
+          _InfoRow(
+              icon: Icons.badge_outlined,
+              label: 'Your role',
+              value: widget.workspace.role),
+          const _GroupRule(),
+          _ActionRow(
+            icon: Icons.logout,
+            label: 'Sign out',
+            color: AppColors.ink,
+            onTap: () => Supabase.instance.client.auth.signOut(),
+          ),
+          _ActionRow(
+            icon: Icons.delete_outline,
+            label: 'Delete account',
+            color: AppColors.red,
+            opensBrowser: true,
+            onTap: () => openDeleteAccount(context),
           ),
         ],
       ),
@@ -174,22 +127,22 @@ class _ThemeOption extends StatelessWidget {
     return InkWell(
       onTap: () => onPick(mode),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        padding: _rowPadding,
         child: Row(
           children: [
             Icon(icon,
-                size: 18,
+                size: 20,
                 color: selected ? AppColors.primary : AppColors.inkMuted),
-            const SizedBox(width: 12),
+            const SizedBox(width: 16),
             Text(label,
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 14.5,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   color: selected ? AppColors.primary : AppColors.ink,
                 )),
             const Spacer(),
             if (selected)
-              Icon(Icons.check_circle, size: 18, color: AppColors.primary),
+              Icon(Icons.check_circle, size: 20, color: AppColors.primary),
           ],
         ),
       ),
@@ -206,13 +159,13 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      padding: _rowPadding,
       child: Row(
         children: [
-          Icon(icon, size: 18, color: AppColors.inkMuted),
-          const SizedBox(width: 12),
+          Icon(icon, size: 20, color: AppColors.inkMuted),
+          const SizedBox(width: 16),
           Text(label,
-              style: TextStyle(fontSize: 13.5, color: AppColors.inkMuted)),
+              style: TextStyle(fontSize: 14.5, color: AppColors.inkMuted)),
           const Spacer(),
           Flexible(
             child: Text(
@@ -220,7 +173,7 @@ class _InfoRow extends StatelessWidget {
               textAlign: TextAlign.right,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 14.5,
                   fontWeight: FontWeight.w500,
                   color: AppColors.ink),
             ),
@@ -231,49 +184,72 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  const _SectionLabel(this.text);
+class _ActionRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final bool opensBrowser;
+  final VoidCallback onTap;
+
+  const _ActionRow({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+    this.opensBrowser = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Text(
-        text.toUpperCase(),
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.8,
-          color: AppColors.inkSubtle,
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: _rowPadding,
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: color),
+            const SizedBox(width: 16),
+            Text(label,
+                style: TextStyle(
+                    fontSize: 14.5, fontWeight: FontWeight.w500, color: color)),
+            const Spacer(),
+            if (opensBrowser)
+              Icon(Icons.open_in_new, size: 16, color: AppColors.inkMuted),
+          ],
         ),
       ),
     );
   }
 }
 
-class _Card extends StatelessWidget {
-  final Widget child;
-  const _Card({required this.child});
+/// Every row is at least 48 high, the minimum comfortable touch target.
+const _rowPadding = EdgeInsets.symmetric(horizontal: 20, vertical: 14);
+
+class _GroupTitle extends StatelessWidget {
+  final String text;
+  const _GroupTitle(this.text);
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(10),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: AppColors.inkMuted,
+        ),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: child,
     );
   }
 }
 
-class _Divider extends StatelessWidget {
-  const _Divider();
+/// The one line on the page: it separates groups, never single rows.
+class _GroupRule extends StatelessWidget {
+  const _GroupRule();
 
   @override
   Widget build(BuildContext context) =>
-      Divider(height: 1, thickness: 1, color: AppColors.border);
+      Divider(height: 25, thickness: 1, color: AppColors.border);
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../main.dart' show themeController;
 import '../services/workspace_service.dart';
 import '../theme/app_theme.dart';
@@ -120,9 +121,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          _Card(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: _openDeleteAccount,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                child: Row(
+                  children: [
+                    Icon(Icons.delete_outline, size: 18, color: AppColors.red),
+                    const SizedBox(width: 12),
+                    Text('Delete account',
+                        style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.red)),
+                    const Spacer(),
+                    Icon(Icons.open_in_new, size: 16, color: AppColors.inkMuted),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  // Google Play requires a way to delete the account from inside the app. The
+  // page explains it and works without the app; the deletion itself is on the
+  // web, where the banks are disconnected and the plan is canceled.
+  Future<void> _openDeleteAccount() async {
+    var opened = false;
+    try {
+      opened = await launchUrl(Uri.parse('https://ledgiproof.com/delete-account'),
+          mode: LaunchMode.externalApplication);
+    } catch (_) {/* told below */}
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Could not open ledgiproof.com/delete-account')));
+    }
   }
 
   Future<void> _pick(LpThemeMode mode) async {

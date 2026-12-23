@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../services/delete_account_link.dart';
 import '../theme/app_theme.dart';
 import '../widgets/lp_logo.dart';
 
@@ -130,6 +131,10 @@ class _TrialEndedGateState extends State<TrialEndedGate> {
               TextButton(
                 onPressed: () => Supabase.instance.client.auth.signOut(),
                 child: Text('Sign out', style: TextStyle(color: AppColors.inkMuted)),
+              ),
+              TextButton(
+                onPressed: () => openDeleteAccount(context),
+                child: Text('Delete my account', style: TextStyle(color: AppColors.inkMuted)),
               ),
             ],
           ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../main.dart' show themeController;
+import '../services/delete_account_link.dart';
 import '../services/workspace_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/lp_logo.dart';
@@ -125,7 +125,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _Card(
             child: InkWell(
               borderRadius: BorderRadius.circular(10),
-              onTap: _openDeleteAccount,
+              onTap: () => openDeleteAccount(context),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                 child: Row(
@@ -147,21 +147,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
-  }
-
-  // Google Play requires a way to delete the account from inside the app. The
-  // page explains it and works without the app; the deletion itself is on the
-  // web, where the banks are disconnected and the plan is canceled.
-  Future<void> _openDeleteAccount() async {
-    var opened = false;
-    try {
-      opened = await launchUrl(Uri.parse('https://ledgiproof.com/delete-account'),
-          mode: LaunchMode.externalApplication);
-    } catch (_) {/* told below */}
-    if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Could not open ledgiproof.com/delete-account')));
-    }
   }
 
   Future<void> _pick(LpThemeMode mode) async {
